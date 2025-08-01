@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>crt project</title>
+    <style>
+       .crtproject {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+            margin-top: 5%;
+        }
+        .img1,.img2,.img3,.img4 {
+            border: 1px solid black;
+            border-radius: 5px;
+            text-align: center;
+            padding: 10px;
+            width: 220px;
+        }
+        button {
+            padding: 5px; 
+            border-radius: 5px;
+            color: white;
+            background-color: green;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: darkgreen;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="crtproject">
+            <div class="img1"> 
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIRf9qNk_6g6sMApV8FbYuy7f37dj61n5lyQ&s" alt="" height="270px"> 
+                <p>Book Cost : 250</p>
+                <p><i>Pages:350</i></p>
+                <p>For Beginner</p>
+                <button>Order_now</button>
+            </div>
+            <div class="img2">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKyxt19D0x9VZxAjg9byVESe1qsfFWGku2Ag&s" alt="" height="270px">
+                <p>Book Cost:200</p>
+                <p><i>Pages:280</i></p>
+                <p>Medium Level</p>
+                <button>Order_now</button>
+            </div>
+            <div class="img3">
+                <img src="https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1566867698l/52684376.jpg" alt="" height="270px">
+                <p>Book Cost:200</p>
+                <p><i>Pages:150</i></p>
+                <p>Higher Score</p>
+                <button>Order_now</button>
+            </div>
+            <div class="img4"> 
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdhoxJIVjAjYI71IY3H-I5AnWzbYNgtsbo2g&s" alt="" height="270px">
+                <p>Book Cost:300</p> 
+                <p><i>Pages:250</i></p>
+                <p>For Beginner</p>
+                <button>Order_now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Popup -->
+    <div id="orderConfirmation" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #e0ffe0; border: 2px solid #28a745; border-radius: 8px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-align: center; max-width: 400px; width: 90%;">
+        <h2>You have ordered the book!</h2>
+        <p><strong>Title:</strong> <span id="orderedBookTitle"></span></p>
+        <p><strong>Cost:</strong> <span id="orderedBookCost"></span></p>
+        <p><strong>Pages:</strong> <span id="orderedBookPages"></span></p>
+        <p><strong>Level:</strong> <span id="orderedBookLevel"></span></p>
+        <button id="closeConfirmation" style="padding: 8px 15px; border-radius: 5px; color: white; background-color: #007bff; border: none; cursor: pointer; font-size: 1em; margin-top: 20px;">Close</button>
+    </div>
+
+    <div id="overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderButtons = document.querySelectorAll('.crtproject button'); // only book buttons
+            const orderConfirmation = document.getElementById('orderConfirmation');
+            const overlay = document.getElementById('overlay');
+            const closeConfirmationButton = document.getElementById('closeConfirmation');
+
+            const orderedBookTitle = document.getElementById('orderedBookTitle');
+            const orderedBookCost = document.getElementById('orderedBookCost');
+            const orderedBookPages = document.getElementById('orderedBookPages');
+            const orderedBookLevel = document.getElementById('orderedBookLevel');
+
+            orderButtons.forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const bookCard = event.target.parentNode;
+
+                    const imgElement = bookCard.querySelector('img');
+                    let title = 'Unknown Title';
+                    if (imgElement) {
+                        const src = imgElement.src;
+                        if (src.includes('ANd9GcSIRf9qNk_6g6sMApV8FbYuy7f37dj61n5lyQ')) {
+                            title = 'Beginning Django';
+                        } else if (src.includes('ANd9GcQKyxt19D0x9VZxAjg9byVESe1qsfFWGku2Ag')) {
+                            title = 'DJANGO 5';
+                        } else if (src.includes('goodreads.com/books/1566867698l/52684376.jpg')) {
+                            title = 'Python Django Web Development';
+                        } else if (src.includes('ANd9GcRdhoxJIVjAjYI71IY3H-I5AnWzbYNgtsbo2g')) {
+                            title = 'Django For Everyone';
+                        }
+                    }
+
+                    const paragraphs = bookCard.querySelectorAll('p');
+                    let cost = 'N/A';
+                    let pages = 'N/A';
+                    let level = 'N/A';
+
+                    if (paragraphs.length >= 3) {
+                        cost = paragraphs[0].textContent.replace('Book Cost :', '').replace('Book Cost:', '').trim();
+                        pages = paragraphs[1].textContent.replace('Pages:', '').trim();
+                        level = paragraphs[2].textContent.trim();
+                    }
+
+                    orderedBookTitle.textContent = title;
+                    orderedBookCost.textContent = cost;
+                    orderedBookPages.textContent = pages;
+                    orderedBookLevel.textContent = level;
+
+                    orderConfirmation.style.display = 'block';
+                    overlay.style.display = 'block';
+                });
+            });
+
+            closeConfirmationButton.addEventListener('click', () => {
+                orderConfirmation.style.display = 'none';
+                overlay.style.display = 'none';
+            });
+
+            overlay.addEventListener('click', () => {
+                orderConfirmation.style.display = 'none';
+                overlay.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
